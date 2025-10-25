@@ -1,0 +1,31 @@
+dn: dc=example,dc=com
+objectClass: top
+objectClass: domain
+dc: example
+
+dn: ou=people,dc=example,dc=com
+objectClass: top
+objectClass: organizationalUnit
+ou: people
+
+# Example users (passwords for demo; see spec assumptions)
+dn: uid=alice,ou=people,dc=example,dc=com
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+uid: alice
+cn: Alice Smith
+sn: Smith
+givenName: Alice
+mail: alice@example.com
+userPassword: password123
+
+dn: uid=bob,ou=people,dc=example,dc=com
+objectClass: top
+objectClass: inetOrgPerson
+uid: bob
+cn: Bob Lee
+sn: Lee
+mail: bob@example.com
+userPassword: password123

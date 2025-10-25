@@ -10,12 +10,12 @@ Plan: `specs/1-mini-ldap/plan.md`
 
 ## Phase 1 — Setup (项目初始化)
 
-- [ ] T001 [P] 创建服务端目录结构 mini-ldap/server/ 与证书目录 mini-ldap/server/certs/ (mini-ldap/server/certs/)
-- [ ] T002 [P] 创建客户端目录结构 (mini-ldap/client/)
-- [ ] T003 [P] 创建测试目录结构 (tests/integration/)
-- [ ] T004 初始化 Go 模块（服务端）并生成 go.mod (mini-ldap/server/go.mod)
-- [ ] T005 [P] 初始化 Go 模块（客户端）并生成 go.mod (mini-ldap/client/go.mod)
-- [ ] T006 [P] 为证书目录添加占位以确保纳入版本控制 (mini-ldap/server/certs/.gitkeep)
+- [x] T001 [P] 创建服务端目录结构 mini-ldap/server/ 与证书目录 mini-ldap/server/certs/ (mini-ldap/server/certs/)
+- [x] T002 [P] 创建客户端目录结构 (mini-ldap/client/)
+- [x] T003 [P] 创建测试目录结构 (tests/integration/)
+- [x] T004 初始化 Go 模块（服务端）并生成 go.mod (mini-ldap/server/go.mod)
+- [x] T005 [P] 初始化 Go 模块（客户端）并生成 go.mod (mini-ldap/client/go.mod)
+- [x] T006 [P] 为证书目录添加占位以确保纳入版本控制 (mini-ldap/server/certs/.gitkeep)
 
 依赖：无（全部可并行）
 
@@ -23,10 +23,10 @@ Plan: `specs/1-mini-ldap/plan.md`
 
 ## Phase 2 — Foundational (共用基础能力)
 
-- [ ] T007 创建服务端入口文件骨架，包含 main 函数与路由注册占位 (mini-ldap/server/main.go)
-- [ ] T008 创建并填充最小 LDIF 预置数据文件 (mini-ldap/server/data.ldif)
-- [ ] T009 创建客户端入口文件骨架，包含连接与占位调用 (mini-ldap/client/main.go)
-- [ ] T010 加入启动与操作结果的基础日志（不泄露敏感信息）(mini-ldap/server/main.go)
+- [x] T007 创建服务端入口文件骨架，包含 main 函数与路由注册占位 (mini-ldap/server/main.go)
+- [x] T008 创建并填充最小 LDIF 预置数据文件 (mini-ldap/server/data.ldif)
+- [x] T009 创建客户端入口文件骨架，包含连接与占位调用 (mini-ldap/client/main.go)
+- [x] T010 加入启动与操作结果的基础日志（不泄露敏感信息）(mini-ldap/server/main.go)
 
 依赖：Phase 1 完成（目录与 go.mod 存在）
 

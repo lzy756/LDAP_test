@@ -1,2 +1,26 @@
 # .github
 .github/
+
+# Go build artifacts
+*.exe
+*.test
+*.out
+vendor/
+bin/
+coverage/
+
+# Editors/IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temp files
+*.tmp
+*.swp
+
+# Certificates (keep secrets out of VCS; sample certs under server/certs are optional)
+*.key
+*.crt
