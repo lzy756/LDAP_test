@@ -37,14 +37,14 @@ Plan: `specs/1-mini-ldap/plan.md`
 Story Goal: 管理员可 Bind 并在 `ou=people,dc=example,dc=com` 下执行 Search 与 Add/Modify/Delete。  
 Independent Test Criteria: 通过客户端脚本完成新增→查询→修改→删除的端到端演示；错误场景返回标准化结果。
 
-- [ ] T011 [US1] 实现内存目录结构与 LDIF 加载逻辑（DN→属性集合，大小写不敏感）(mini-ldap/server/main.go)
-- [ ] T012 [US1] 实现管理员 Simple Bind（固定 DN/密码）与失败路径 (mini-ldap/server/main.go)
-- [ ] T013 [US1] 实现 Search（base/one/subtree 与等值过滤、属性选择）(mini-ldap/server/main.go)
-- [ ] T014 [US1] 实现 Add（people 子树内；冲突返回 EntryAlreadyExists）(mini-ldap/server/main.go)
-- [ ] T015 [US1] 实现 Modify（Add/Delete/Replace；不存在返回 NoSuchObject）(mini-ldap/server/main.go)
-- [ ] T016 [US1] 实现 Delete（目标不存在返回 NoSuchObject）(mini-ldap/server/main.go)
-- [ ] T017 [P] [US1] 客户端实现管理员流程：Bind→Search→Add→Modify→Delete (mini-ldap/client/main.go)
-- [ ] T018 [US1] 更新 quickstart：管理员端到端验收步骤 (specs/1-mini-ldap/quickstart.md)
+- [x] T011 [US1] 实现内存目录结构与 LDIF 加载逻辑（DN→属性集合，大小写不敏感）(mini-ldap/server/main.go)
+- [x] T012 [US1] 实现管理员 Simple Bind（固定 DN/密码）与失败路径 (mini-ldap/server/main.go)
+- [x] T013 [US1] 实现 Search（base/one/subtree 与等值过滤、属性选择）(mini-ldap/server/main.go)
+- [x] T014 [US1] 实现 Add（people 子树内；冲突返回 EntryAlreadyExists）(mini-ldap/server/main.go)
+- [x] T015 [US1] 实现 Modify（Add/Delete/Replace；不存在返回 NoSuchObject）(mini-ldap/server/main.go)
+- [x] T016 [US1] 实现 Delete（目标不存在返回 NoSuchObject）(mini-ldap/server/main.go)
+- [x] T017 [P] [US1] 客户端实现管理员流程：Bind→Search→Add→Modify→Delete (mini-ldap/client/main.go)
+- [x] T018 [US1] 更新 quickstart：管理员端到端验收步骤 (specs/1-mini-ldap/quickstart.md)
 
 依赖：Phase 2 完成；T011 先于 T012–T016；T012–T016 完成后再做 T017–T018。
 
