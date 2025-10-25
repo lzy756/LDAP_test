@@ -55,9 +55,9 @@ Independent Test Criteria: 通过客户端脚本完成新增→查询→修改�
 Story Goal: 普通用户可使用自身 DN/口令 Bind 并执行查询。  
 Independent Test Criteria: 用户 Bind 成功后，针对 people 子树按等值过滤返回期望条目与属性。
 
-- [ ] T019 [US2] 在 Bind 逻辑中接入用户口令校验（演示期明文 userPassword）(mini-ldap/server/main.go)
-- [ ] T020 [P] [US2] 客户端实现用户流程：User Bind→Search (mini-ldap/client/main.go)
-- [ ] T021 [US2] quickstart 补充用户查询验收步骤 (specs/1-mini-ldap/quickstart.md)
+- [x] T019 [US2] 在 Bind 逻辑中接入用户口令校验（演示期明文 userPassword）(mini-ldap/server/main.go)
+- [x] T020 [P] [US2] 客户端实现用户流程：User Bind→Search (mini-ldap/client/main.go)
+- [x] T021 [US2] quickstart 补充用户查询验收步骤 (specs/1-mini-ldap/quickstart.md)
 
 依赖：Phase 3 完成（复用 Search）；T019 先于 T020。
 

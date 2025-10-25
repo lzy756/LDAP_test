@@ -64,5 +64,22 @@ func main() {
 		log.Fatalf("delete: %v", err)
 	}
 
+	// 7) User flow: Bind as alice and Search own entry
+	if err := l.Bind("uid=alice,ou=people,dc=example,dc=com", "password123"); err != nil {
+		log.Fatalf("user bind: %v", err)
+	}
+	usr, err := l.Search(&ldap.SearchRequest{
+		BaseDN:     "ou=people,dc=example,dc=com",
+		Scope:      ldap.ScopeWholeSubtree,
+		Filter:     "(uid=alice)",
+		Attributes: []string{"uid", "cn", "mail"},
+	})
+	if err != nil {
+		log.Fatalf("user search: %v", err)
+	}
+	for _, e := range usr.Entries {
+		fmt.Printf("[user] DN=%s uid=%s cn=%s mail=%s\n", e.DN, e.GetAttributeValue("uid"), e.GetAttributeValue("cn"), e.GetAttributeValue("mail"))
+	}
+
 	log.Println("mini-ldap client done.")
 }

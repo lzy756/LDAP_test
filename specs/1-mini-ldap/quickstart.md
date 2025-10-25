@@ -66,3 +66,10 @@ go run .
 2) 启动客户端：将打印 people 子树已有用户；随后新增 carol → 修改其 mail → 删除 carol
 3) 期待日志包含：add/modify/delete 成功且 search 能命中对应更改
 
+### 普通用户查询验收（US2）
+
+1) 按 US1 启动服务端；
+2) 运行客户端，末尾会以 `uid=alice,ou=people,dc=example,dc=com` / `password123` 执行用户 Bind；
+3) 对 people 子树执行 `(uid=alice)` 查询，应打印 alice 的 `uid/cn/mail` 属性；
+4) 如绑定失败，请确认 LDIF 中 alice 的 `userPassword` 与客户端一致（演示期为明文）。
+
