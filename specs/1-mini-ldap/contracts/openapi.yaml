@@ -1,0 +1,188 @@
+﻿openapi: 3.1.0
+info:
+  title: Mini LDAP Planning Contracts
+  version: 0.1.0
+  description: |
+    规划工件：以 REST 风格抽象 LDAP 操作用于验收对齐（非真实实现接口）。
+servers:
+  - url: http://localhost:8080
+paths:
+  /bind:
+    post:
+      summary: Bind (planning abstraction)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BindRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BindResponse'
+  /search:
+    post:
+      summary: Search (planning abstraction)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+  /add:
+    post:
+      summary: Add (planning abstraction)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpResponse'
+  /modify:
+    post:
+      summary: Modify (planning abstraction)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModifyRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpResponse'
+  /delete:
+    post:
+      summary: Delete (planning abstraction)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpResponse'
+components:
+  schemas:
+    BindRequest:
+      type: object
+      required: [dn, password]
+      properties:
+        dn:
+          type: string
+        password:
+          type: string
+    BindResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+    SearchRequest:
+      type: object
+      required: [baseDN, scope]
+      properties:
+        baseDN:
+          type: string
+        scope:
+          type: string
+          enum: [base, one, subtree]
+        filter:
+          type: string
+          description: Equality filter e.g. (uid=alice)
+        attributes:
+          type: array
+          items:
+            type: string
+    SearchResponse:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+    Entry:
+      type: object
+      properties:
+        dn:
+          type: string
+        attributes:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    AddRequest:
+      type: object
+      required: [dn, attributes]
+      properties:
+        dn:
+          type: string
+        attributes:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    ModifyRequest:
+      type: object
+      required: [dn, changes]
+      properties:
+        dn:
+          type: string
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Change'
+    Change:
+      type: object
+      required: [op, attribute]
+      properties:
+        op:
+          type: string
+          enum: [add, delete, replace]
+        attribute:
+          type: string
+        values:
+          type: array
+          items:
+            type: string
+    DeleteRequest:
+      type: object
+      required: [dn]
+      properties:
+        dn:
+          type: string
+    OpResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
