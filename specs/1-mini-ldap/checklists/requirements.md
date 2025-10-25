@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -37,10 +37,7 @@
 
 ## Validation Results (2025-10-25)
 
-- 未通过项：
-  - No [NEEDS CLARIFICATION] markers remain → 当前存在 3 个澄清项（FR-C01, FR-C02, FR-C03）。
-- 证据摘录：
-  - FR-C01: 默认安全传输模式与证书策略待定。
-  - FR-C02: 口令存储（明文 vs SSHA/SSHA256）与是否纳入“修改口令”待定。
-  - FR-C03: 普通用户自助修改属性与权限边界待定。
-- 建议：进入澄清阶段 `/speckit.clarify`，或按下表问题进行一次性决策。
+- 所有检查项通过：
+  - Clarifications 已记录，NEEDS CLARIFICATION 标记已移除（对应更新为 FR-005/FR-011/FR-012 等）。
+  - 规范未包含实现细节，关注用户价值与可验证结果。
+  - 可进入规划阶段 `/speckit.plan`。
