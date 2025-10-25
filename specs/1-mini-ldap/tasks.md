@@ -78,10 +78,10 @@ Independent Test Criteria: 启用安全模式后，端到端流程可用；抓�
 
 ## Final Phase — Polish & Cross-Cutting
 
-- [ ] T025 增补错误语义覆盖（EntryAlreadyExists/NoSuchObject/InsufficientAccessRights/OperationsError）(mini-ldap/server/main.go)
-- [ ] T026 增补最小观测性（关键路径日志覆盖与信息脱敏检查）(mini-ldap/server/main.go)
-- [ ] T027 新增最小集成测试样例（可选）：端到端验收脚本化 (tests/integration/client_sanity_test.go)
-- [ ] T028 更新文档链接（contracts/openapi.yaml、research.md、data-model.md）(specs/1-mini-ldap/quickstart.md)
+- [x] T025 增补错误语义覆盖（EntryAlreadyExists/NoSuchObject/InsufficientAccessRights/OperationsError）(mini-ldap/server/main.go)
+- [x] T026 增补最小观测性（关键路径日志覆盖与信息脱敏检查）(mini-ldap/server/main.go)
+- [x] T027 新增最小集成测试样例（可选）：端到端验收脚本化 (tests/integration/client_sanity_test.go)
+- [x] T028 更新文档链接（contracts/openapi.yaml、research.md、data-model.md）(specs/1-mini-ldap/quickstart.md)
 
 依赖：所有用户故事完成后进行。
 

@@ -3,13 +3,13 @@ package main
 import (
 	"context"
 	"crypto/tls"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
 	"strings"
 	"syscall"
 
-	"github.com/go-ldap/ldap/v3"
 	"github.com/go-ldap/ldif"
 	"github.com/jimlambrt/gldap"
 )
@@ -21,6 +21,8 @@ type Entry = map[string][]string
 var mem = map[string]Entry{}
 
 func main() {
+	// improve log readability
+	log.SetFlags(log.LstdFlags | log.Lshortfile)
 	log.Println("mini-ldap server starting...")
 
 	// 1) load LDIF initial data
@@ -41,9 +43,19 @@ func main() {
 	mux.Delete(deleteHandler)
 	srv.Router(mux)
 
-	// 3) optional TLS (enabled in later story when certs exist)
-	if tlsCfg, _ := loadTLS("certs/server.crt", "certs/server.key"); tlsCfg != nil {
-		srv.TLSConfig(tlsCfg)
+	// 3) optional StartTLS (enabled when certs exist)
+	tlsCfg, err := loadTLS("certs/server.crt", "certs/server.key")
+	if err != nil {
+		log.Printf("tls load error: %v", err)
+	}
+	// always register StartTLS handler to respond appropriately
+	if err := mux.ExtendedOperation(startTLSHandler(tlsCfg), gldap.ExtendedOperationStartTLS); err != nil {
+		log.Printf("failed to register StartTLS handler: %v", err)
+	}
+	if tlsCfg != nil {
+		log.Println("StartTLS is ENABLED (certs found)")
+	} else {
+		log.Println("StartTLS is DISABLED (no certs found)")
 	}
 
 	// 4) listen
@@ -104,23 +116,27 @@ func bindHandler(w *gldap.ResponseWriter, r *gldap.Request) {
 
 	m, err := r.GetSimpleBindMessage()
 	if err != nil {
-		log.Printf("not simple bind: %v", err)
+		log.Printf("bind parse error: %v", err)
 		return
 	}
 	user := m.UserName
 	pass := m.Password
 
 	// admin (demo-only)
-	if user == "cn=admin,dc=example,dc=com" && pass == "adminpass" {
+	if user == "cn=admin,dc=example,dc=com" && string(pass) == "adminpass" {
 		resp.SetResultCode(gldap.ResultSuccess)
+		log.Printf("bind success user=%q (admin)", user)
 		return
 	}
 	// user bind: compare against userPassword (demo: plaintext allowed)
 	if attrs, ok := mem[user]; ok {
-		if checkPassword(attrs["userpassword"], pass) {
+		if checkPassword(attrs["userpassword"], string(pass)) {
 			resp.SetResultCode(gldap.ResultSuccess)
+			log.Printf("bind success user=%q", user)
+			return
 		}
 	}
+	log.Printf("bind failed user=%q", user)
 }
 
 func checkPassword(stored []string, plain string) bool {
@@ -142,15 +158,17 @@ func searchHandler(w *gldap.ResponseWriter, r *gldap.Request) {
 
 	m, err := r.GetSearchMessage()
 	if err != nil {
-		log.Printf("not search msg: %v", err)
+		log.Printf("search parse error: %v", err)
+		done.SetResultCode(gldap.ResultOperationsError)
 		return
 	}
 
 	base := m.BaseDN
-	scope := m.Scope        // 0: BaseObj, 1: SingleLevel, 2: WholeSubtree
-	filter := m.Filter      // e.g. (uid=alice)
+	scope := m.Scope         // 0: BaseObj, 1: SingleLevel, 2: WholeSubtree
+	filter := m.Filter       // e.g. (uid=alice)
 	attrsReq := m.Attributes // requested attributes
 
+	var count int
 	for dn, attrs := range mem {
 		if !inScope(dn, base, scope) {
 			continue
@@ -175,11 +193,13 @@ func searchHandler(w *gldap.ResponseWriter, r *gldap.Request) {
 			}
 		}
 		w.Write(entry)
+		count++
 	}
 	done.SetResultCode(gldap.ResultSuccess)
+	log.Printf("search base=%q scope=%d filter=%q attrs=%v results=%d", base, scope, filter, attrsReq, count)
 }
 
-func inScope(dn, base string, scope int) bool {
+func inScope(dn, base string, scope gldap.Scope) bool {
 	switch scope {
 	case 0: // base
 		return equalDN(dn, base)
@@ -223,7 +243,7 @@ func matchFilter(attrs Entry, filter string) bool {
 
 // Add
 func addHandler(w *gldap.ResponseWriter, r *gldap.Request) {
-	resp := r.NewAddResponse()
+	resp := r.NewResponse(gldap.WithApplicationCode(gldap.ApplicationAddResponse), gldap.WithResponseCode(gldap.ResultOperationsError))
 	defer w.Write(resp)
 
 	msg, err := r.GetAddMessage()
@@ -232,21 +252,28 @@ func addHandler(w *gldap.ResponseWriter, r *gldap.Request) {
 		return
 	}
 	dn := msg.DN
+	if !underPeople(dn) {
+		resp.SetResultCode(gldap.ResultInsufficientAccessRights)
+		log.Printf("add denied dn=%q reason=outside people subtree", dn)
+		return
+	}
 	if _, ok := mem[dn]; ok {
 		resp.SetResultCode(gldap.ResultEntryAlreadyExists)
+		log.Printf("add conflict dn=%q", dn)
 		return
 	}
 	entry := Entry{}
 	for _, a := range msg.Attributes {
-		entry[strings.ToLower(a.Type_)] = append([]string{}, a.Vals...)
+		entry[strings.ToLower(a.Type)] = append([]string{}, a.Vals...)
 	}
 	mem[dn] = entry
 	resp.SetResultCode(gldap.ResultSuccess)
+	log.Printf("add success dn=%q objectClass=%v", dn, entry["objectclass"])
 }
 
 // Modify
 func modifyHandler(w *gldap.ResponseWriter, r *gldap.Request) {
-	resp := r.NewModifyResponse()
+	resp := r.NewModifyResponse(gldap.WithResponseCode(gldap.ResultOperationsError))
 	defer w.Write(resp)
 
 	msg, err := r.GetModifyMessage()
@@ -254,46 +281,60 @@ func modifyHandler(w *gldap.ResponseWriter, r *gldap.Request) {
 		resp.SetResultCode(gldap.ResultOperationsError)
 		return
 	}
-	dn := msg.Object
+	dn := msg.DN
+	if !underPeople(dn) {
+		resp.SetResultCode(gldap.ResultInsufficientAccessRights)
+		log.Printf("modify denied dn=%q reason=outside people subtree", dn)
+		return
+	}
 	e, ok := mem[dn]
 	if !ok {
 		resp.SetResultCode(gldap.ResultNoSuchObject)
+		log.Printf("modify miss dn=%q", dn)
 		return
 	}
 	for _, ch := range msg.Changes {
-		attr := strings.ToLower(ch.Modification.Type_)
+		attr := strings.ToLower(ch.Modification.Type)
 		switch ch.Operation {
-		case ldap.AddAttribute:
+		case gldap.AddAttribute:
 			e[attr] = append(e[attr], ch.Modification.Vals...)
-		case ldap.DeleteAttribute:
+		case gldap.DeleteAttribute:
 			if len(ch.Modification.Vals) == 0 {
 				delete(e, attr)
 			} else {
 				e[attr] = diff(e[attr], ch.Modification.Vals)
 			}
-		case ldap.ReplaceAttribute:
+		case gldap.ReplaceAttribute:
 			e[attr] = append([]string{}, ch.Modification.Vals...)
 		}
 	}
 	resp.SetResultCode(gldap.ResultSuccess)
+	log.Printf("modify success dn=%q", dn)
 }
 
 // Delete
 func deleteHandler(w *gldap.ResponseWriter, r *gldap.Request) {
-	resp := r.NewDelResponse()
+	resp := r.NewResponse(gldap.WithApplicationCode(gldap.ApplicationDelResponse), gldap.WithResponseCode(gldap.ResultOperationsError))
 	defer w.Write(resp)
 
-	msg, err := r.GetDelMessage()
+	msg, err := r.GetDeleteMessage()
 	if err != nil {
 		resp.SetResultCode(gldap.ResultOperationsError)
 		return
 	}
+	if !underPeople(msg.DN) {
+		resp.SetResultCode(gldap.ResultInsufficientAccessRights)
+		log.Printf("delete denied dn=%q reason=outside people subtree", msg.DN)
+		return
+	}
 	if _, ok := mem[msg.DN]; !ok {
 		resp.SetResultCode(gldap.ResultNoSuchObject)
+		log.Printf("delete miss dn=%q", msg.DN)
 		return
 	}
 	delete(mem, msg.DN)
 	resp.SetResultCode(gldap.ResultSuccess)
+	log.Printf("delete success dn=%q", msg.DN)
 }
 
 func diff(a, del []string) []string {
@@ -308,4 +349,33 @@ L:
 		out = append(out, x)
 	}
 	return out
+}
+
+// helpers
+func underPeople(dn string) bool {
+	// allow operations only under people subtree for demo ACLs
+	suffix := ",ou=people,dc=example,dc=com"
+	return strings.HasSuffix(strings.ToLower(","+dn), strings.ToLower(suffix)) || equalDN(dn, "ou=people,dc=example,dc=com")
+}
+
+// pretty print util (unused for now)
+func kv(k string, v any) string { return fmt.Sprintf("%s=%v", k, v) }
+
+// StartTLS handler
+func startTLSHandler(tlsCfg *tls.Config) func(*gldap.ResponseWriter, *gldap.Request) {
+	return func(w *gldap.ResponseWriter, r *gldap.Request) {
+		resp := r.NewExtendedResponse(gldap.WithResponseCode(gldap.ResultOperationsError))
+		defer w.Write(resp)
+		if tlsCfg == nil {
+			resp.SetResultCode(gldap.ResultTLSNotSupported)
+			return
+		}
+		if err := r.StartTLS(tlsCfg); err != nil {
+			log.Printf("StartTLS handshake error: %v", err)
+			resp.SetResultCode(gldap.ResultOperationsError)
+			return
+		}
+		resp.SetResultCode(gldap.ResultSuccess)
+		log.Println("StartTLS negotiated")
+	}
 }

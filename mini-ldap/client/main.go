@@ -4,6 +4,7 @@ import (
 	"crypto/tls"
 	"fmt"
 	"log"
+	"os"
 
 	"github.com/go-ldap/ldap/v3"
 )
@@ -18,8 +19,12 @@ func main() {
 	}
 	defer l.Close()
 
-	// Optional: StartTLS (demo: insecure, production should verify)
-	_ = l.StartTLS(&tls.Config{InsecureSkipVerify: true})
+	// Optional: StartTLS (demo: insecure). Enable via env MINILDAP_STARTTLS=1
+	if os.Getenv("MINILDAP_STARTTLS") == "1" || os.Getenv("MINILDAP_STARTTLS") == "true" {
+		if err := l.StartTLS(&tls.Config{InsecureSkipVerify: true}); err != nil {
+			log.Printf("StartTLS not enabled or failed (continuing plaintext): %v", err)
+		}
+	}
 
 	// 2) Admin Bind
 	if err := l.Bind("cn=admin,dc=example,dc=com", "adminpass"); err != nil {

@@ -70,6 +70,13 @@ go run .
 - 证书错误：演示环境可临时跳过校验；生产必须严格验证证书与主机名
 - LDIF 解析失败：检查 `data.ldif` 是否符合 RFC 2849 语法
 
+### 错误用例期望（Polish）
+
+- 重复新增相同 DN：返回 EntryAlreadyExists
+- 修改/删除不存在 DN：返回 NoSuchObject
+- 在 people 子树之外执行 Add/Modify/Delete（演示 ACL）：返回 InsufficientAccessRights
+- 请求报文解析失败：返回 OperationsError，并在服务端日志中记录 parse error
+
 ### 管理员端到端验收（US1）
 
 1) 启动服务端（见上）
@@ -82,4 +89,10 @@ go run .
 2) 运行客户端，末尾会以 `uid=alice,ou=people,dc=example,dc=com` / `password123` 执行用户 Bind；
 3) 对 people 子树执行 `(uid=alice)` 查询，应打印 alice 的 `uid/cn/mail` 属性；
 4) 如绑定失败，请确认 LDIF 中 alice 的 `userPassword` 与客户端一致（演示期为明文）。
+
+## 更多资料与设计文档
+
+- 合同（规划用）：`specs/1-mini-ldap/contracts/openapi.yaml`
+- 研究与决策：`specs/1-mini-ldap/research.md`
+- 数据模型：`specs/1-mini-ldap/data-model.md`
 
