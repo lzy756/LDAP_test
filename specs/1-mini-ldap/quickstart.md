@@ -33,11 +33,21 @@ go get github.com/jimlambrt/gldap@latest
 go get github.com/go-ldap/ldif@latest
 go get github.com/go-ldap/ldap/v3@latest
 
-# 运行服务
+# 运行服务（首次请先获取依赖）
+go get github.com/jimlambrt/gldap@latest
+go get github.com/go-ldap/ldif@latest
+go get github.com/go-ldap/ldap/v3@latest
 go run .
 ```
 
 - 默认监听 `:10389`（明文）。若 `certs/` 下存在证书与私钥，将自动支持 StartTLS/LDAPS。
+
+### 证书与 StartTLS/LDAPS（US3）
+
+- 放置证书与私钥：将 `server.crt` 与 `server.key` 放入 `server/certs/`
+- 重启服务端；服务将启用 TLS 配置（StartTLS 可用）
+- 客户端默认会尝试 `StartTLS`，演示环境使用 `InsecureSkipVerify: true`；生产请改为严格校验
+- 可选：若要 LDAPS（636），可在服务端增加 TLS 端口监听（后续可拓展）
 
 ## 运行客户端（验收脚本）
 

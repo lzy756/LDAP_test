@@ -68,9 +68,9 @@ Independent Test Criteria: 用户 Bind 成功后，针对 people 子树按等值
 Story Goal: 可切换到 StartTLS/LDAPS，保护凭证传输。  
 Independent Test Criteria: 启用安全模式后，端到端流程可用；抓包不出现明文凭证。
 
-- [ ] T022 [US3] 实现 TLS 加载与配置（存在证书时启用 srv.TLSConfig）(mini-ldap/server/main.go)
-- [ ] T023 [P] [US3] 客户端实现 StartTLS（演示 InsecureSkipVerify，可配置关闭）(mini-ldap/client/main.go)
-- [ ] T024 [US3] 增补 quickstart：证书准备与 StartTLS/LDAPS 使用说明 (specs/1-mini-ldap/quickstart.md)
+- [x] T022 [US3] 实现 TLS 加载与配置（存在证书时启用 srv.TLSConfig）(mini-ldap/server/main.go)
+- [x] T023 [P] [US3] 客户端实现 StartTLS（演示 InsecureSkipVerify，可配置关闭）(mini-ldap/client/main.go)
+- [x] T024 [US3] 增补 quickstart：证书准备与 StartTLS/LDAPS 使用说明 (specs/1-mini-ldap/quickstart.md)
 
 依赖：Phase 3–4 完成；证书文件存在时可验证。
 
